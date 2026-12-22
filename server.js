@@ -30,7 +30,11 @@ if (MQTT_URL) {
   client.on("connect", () => {
     mqttConnected = true;
     console.log("MQTT connected:", MQTT_URL);
-    client.subscribe(["vutc/weather/wind", "vutc/weather/status"], { qos: 0 });
+    client.subscribe([
+      "vutc/weather/wind",
+      "vutc/weather/status",
+      "vutc/NHOM-TEST-01/telemetry/TTT-VUTC-01",
+    ], { qos: 0 });
   });
   client.on("close", () => { mqttConnected = false; });
   client.on("offline", () => { mqttConnected = false; });
@@ -42,11 +46,13 @@ if (MQTT_URL) {
       if (text === "offline") lastUpdateAt = 0;
       return;
     }
-    if (topic === "vutc/weather/wind") {
+    if (topic === "vutc/weather/wind" || topic === "vutc/NHOM-TEST-01/telemetry/TTT-VUTC-01") {
       try {
         const d = JSON.parse(text);
-        const speed = isValidNum(d.speed_ms, 45) ? Math.round(d.speed_ms * 10) : null;
-        const direction = isValidNum(d.direction_deg, 360) ? Math.round(d.direction_deg) : null;
+        const speedVal = d.data && d.data.Wind_Speed !== undefined ? d.data.Wind_Speed : d.speed_ms;
+        const dirVal = d.data && d.data.Wind_Direction !== undefined ? d.data.Wind_Direction : d.direction_deg;
+        const speed = isValidNum(speedVal, 45) ? Math.round(speedVal * 10) : null;
+        const direction = isValidNum(dirVal, 360) ? Math.round(dirVal) : null;
         latest = {
           speed,
           direction,
