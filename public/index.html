@@ -42,6 +42,10 @@ h2 svg{color:var(--accent);width:1.45em;height:1.45em;flex:none}
 #scale{display:grid;grid-template-columns:repeat(12,1fr);gap:.36em}
 #scale i{background:#234638;height:.6em;border-radius:.12em}
 #scale i.active{background:var(--sky)}
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:.95em;vertical-align:middle}
+.sig i{width:4px;border-radius:1px;background:#264d3e;display:block}
+.sig i:nth-child(1){height:30%}.sig i:nth-child(2){height:53%}.sig i:nth-child(3){height:76%}.sig i:nth-child(4){height:100%}
+.sig i.on{background:var(--mint)}.sig.warn i.on{background:#facc15}.sig.weak i.on{background:#ff8a80}
 .trails{position:absolute;left:0;top:24%;width:100%;height:55%;z-index:-1;opacity:.32}
 footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1em}
 .links{gap:1.8em;flex-wrap:wrap}.footerItem{gap:.5em}.dev{background:none;border:0;padding:.5em;color:inherit}
@@ -102,7 +106,7 @@ footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1e
 <div class="band"><div id="deg">—</div><p id="directionName"><span id="from">Gió từ </span><span id="name">—</span></p><p class="legend" id="toward">Chưa có dữ liệu hướng gió</p></div>
 </section>
 </div>
-<footer><div class="links"><span class="status" id="mqtt">MQTT · Đang chờ</span></div>
+<footer><div class="links"><span class="footerItem" title="Sóng Wi-Fi trạm"><span id="sig" class="sig" aria-label="Sóng Wi-Fi"><i></i><i></i><i></i><i></i></span><span id="sigText" class="legend">Sóng —</span></span><span class="status" id="mqtt">MQTT · Đang chờ</span></div>
 <div class="links"><span id="updated">Cập nhật mỗi giây</span></div></footer>
 </main>
 <script>
@@ -151,6 +155,12 @@ function render(d){
  set('level',speed?'Cấp '+level:'Cấp gió —');
  set('force',calm?'Lặng gió':'Ước tính theo tốc độ tức thời');
  bars.forEach((bar,i)=>bar.className=i<level?'active':'');
+ const sig=el('sig'), sigBars=sig.querySelectorAll('i');
+ const rssi=d&&Number.isFinite(d.rssi)&&d.rssi!==0?d.rssi:null;
+ const nBars=rssi===null?0:rssi>=-55?4:rssi>=-67?3:rssi>=-77?2:1;
+ sig.className='sig'+(nBars===2?' warn':nBars===1?' weak':'');
+ sigBars.forEach((b,i)=>b.className=i<nBars?'on':'');
+ set('sigText',nBars===4?'Mạnh':nBars===3?'Khá':nBars===2?'Trung bình':nBars===1?'Yếu':'—');
  statusText('mqtt','MQTT · '+(!d?'Chưa xác định':d.mqtt?'Đã kết nối':'Chưa kết nối'),!d?'':d.mqtt?'good':'wait');
  set('updated',d?'Cập nhật '+new Date().toLocaleTimeString('vi-VN'):'Đang thử lại…');
 }
@@ -165,13 +175,17 @@ if(document.fullscreenEnabled){
  };
  document.addEventListener('fullscreenchange',()=>set('toggle',document.fullscreenElement?'Thu nhỏ':'Toàn màn hình'));
 }
-let missed=0;
+let missed=0, hasData=false;
+const _render=render;
+render=d=>{if(d)hasData=true;_render(d);};
 function onMiss(){
- if(++missed<3){
+ ++missed;
+ if(hasData && missed<10){
   statusText('online','Đang thử lại','wait');
   return;
  }
- render(null);
+ if(missed>=10) render(null);
+ else statusText('online','Đang thử lại','wait');
 }
 async function poll(){
  const c=new AbortController(), t=setTimeout(()=>c.abort(),6000);
@@ -181,7 +195,7 @@ async function poll(){
   render(await r.json());
   missed=0;
  }catch(e){onMiss()}
- finally{clearTimeout(t);setTimeout(poll,missed&&missed<3?500:1000)}
+ finally{clearTimeout(t);setTimeout(poll,missed&&missed<10?800:1000)}
 }
 poll();
 </script></body></html>
