@@ -33,6 +33,7 @@ h2 svg{color:var(--accent);width:1.45em;height:1.45em;flex:none}
 .direction .data{flex-direction:column;justify-content:center;gap:1.2vh}
 #flight{display:none}
 #compass{width:min(19vw,35vh);height:auto;display:block;margin:0 auto;overflow:visible}
+#compassArrow{transition:transform .25s ease-out;transform-origin:0 0}
 #dirNote{font-size:1.35em;margin-top:.2em}
 #directionName{font-size:2em;line-height:1.23;font-weight:680}
 #name{color:var(--gold)}
@@ -195,7 +196,7 @@ async function poll(){
   render(await r.json());
   missed=0;
  }catch(e){onMiss()}
- finally{clearTimeout(t);setTimeout(poll,missed&&missed<10?800:1000)}
+ finally{clearTimeout(t);setTimeout(poll,missed&&missed<10?800:500)}
 }
 poll();
 </script></body></html>
