@@ -10,4 +10,4 @@ services:
     healthCheckPath: /health
     envVars:
       - key: PUSH_TOKEN
-        value: 4ddbadcd44a090a8473a4e09f3c09b74
+        sync: false
