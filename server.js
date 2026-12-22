@@ -8,7 +8,7 @@ const PUSH_TOKEN = (process.env.PUSH_TOKEN || "").trim();
 const MQTT_URL = (process.env.MQTT_URL || "").trim();
 const MQTT_USER = (process.env.MQTT_USER || "").trim();
 const MQTT_PASS = (process.env.MQTT_PASS || "").trim();
-const STALE_MS = 12000;
+const STALE_MS = 30000;
 
 const htmlPath = path.join(__dirname, "public", "index.html");
 const indexHtml = fs.readFileSync(htmlPath, "utf8");

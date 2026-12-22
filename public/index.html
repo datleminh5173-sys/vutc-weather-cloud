@@ -102,8 +102,8 @@ footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1e
 <div class="band"><div id="deg">—</div><p id="directionName"><span id="from">Gió từ </span><span id="name">—</span></p><p class="legend" id="toward">Chưa có dữ liệu hướng gió</p></div>
 </section>
 </div>
-<footer><div class="links"><span class="footerItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3.5 8 0M12 20h.01"/></svg><span id="net">weatherstation.local</span></span><span class="status" id="mqtt">MQTT · Đang chờ</span></div>
-<div class="links"><span id="updated">Cập nhật mỗi giây</span><a class="dev" href="/dev" lang="en"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="9" width="14" height="10" rx="2"/><path d="M6 9V6a4 4 0 1 1 8 0v3M10 12v4"/></svg>Developer</a></div></footer>
+<footer><div class="links"><span class="status" id="mqtt">MQTT · Đang chờ</span></div>
+<div class="links"><span id="updated">Cập nhật mỗi giây</span></div></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id), set=(id,s)=>el(id).textContent=s;
@@ -151,7 +151,6 @@ function render(d){
  set('level',speed?'Cấp '+level:'Cấp gió —');
  set('force',calm?'Lặng gió':'Ước tính theo tốc độ tức thời');
  bars.forEach((bar,i)=>bar.className=i<level?'active':'');
- set('net',d?d.ip+' · '+d.rssi+' dBm':'weatherstation.local');
  statusText('mqtt','MQTT · '+(!d?'Chưa xác định':d.mqtt?'Đã kết nối':'Chưa kết nối'),!d?'':d.mqtt?'good':'wait');
  set('updated',d?'Cập nhật '+new Date().toLocaleTimeString('vi-VN'):'Đang thử lại…');
 }
@@ -168,21 +167,21 @@ if(document.fullscreenEnabled){
 }
 let missed=0;
 function onMiss(){
- render(null);
- if(++missed===1){
+ if(++missed<3){
   statusText('online','Đang thử lại','wait');
-  set('dirNote','Chờ số đo mới');set('speedNote','Chờ số đo mới');
+  return;
  }
+ render(null);
 }
 async function poll(){
- const c=new AbortController(), t=setTimeout(()=>c.abort(),3000);
+ const c=new AbortController(), t=setTimeout(()=>c.abort(),6000);
  try{
   const r=await fetch('/api/wind',{cache:'no-store',signal:c.signal});
   if(!r.ok)throw Error();
   render(await r.json());
   missed=0;
  }catch(e){onMiss()}
- finally{clearTimeout(t);setTimeout(poll,missed===1?250:1000)}
+ finally{clearTimeout(t);setTimeout(poll,missed&&missed<3?500:1000)}
 }
 poll();
 </script></body></html>
