@@ -28,7 +28,8 @@ h2 svg{color:var(--accent);width:1.45em;height:1.45em;flex:none}
 .number{font-size:min(10.2vw,20vh);font-weight:680;letter-spacing:-.065em;line-height:1.13}
 #ms{color:var(--sky)}.unit{font-size:min(3.3vw,7vh);font-weight:600;margin-left:.24em}
 #speedNote,#dirNote{color:#b7dccb;font-size:1.55em;line-height:1.3;margin-top:.35em}
-#deg,#directionName{display:none}
+#deg{font-size:min(4.8vw,9.5vh);color:var(--gold);line-height:1.05}
+#directionName{display:none}
 .direction .data{flex-direction:column;justify-content:center;gap:1.2vh}
 #flight{display:none}
 #compass{width:min(19vw,35vh);height:auto;display:block;margin:0 auto;overflow:visible}
@@ -50,7 +51,7 @@ footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1e
 @media(max-width:850px) and (orientation:portrait), (max-width:680px){
  main{padding:20px 4vw;gap:18px}.grid{grid-template-columns:100%;gap:16px}
  header{flex-wrap:wrap;gap:14px}.tools{width:100%;justify-content:space-between}.brand p{max-width:none}.brand svg{width:3em}h1{font-size:1.65em}h2{font-size:1.3em}
- .number{font-size:19vw}.unit{font-size:6vw}#compass{width:60vw}#dirNote{font-size:1.1em}
+ .number{font-size:19vw}.unit{font-size:6vw}#deg{font-size:10vw}#compass{width:54vw}#dirNote{font-size:1.1em}
  .data{margin:20px 0}.band{min-height:0}.links{gap:12px}#level,#directionName{font-size:1.6em}.legend{font-size:1em}
 }
 @media(max-height:590px) and (min-width:681px){main{padding:2.6vh 3vw;gap:2vh}body{font-size:clamp(11px,1.42vw,15px)}section{padding:1.3em}.data{margin:1vh 0;min-height:0}.band{min-height:6em;padding-top:.8em}.brand p{max-width:48vw}}
