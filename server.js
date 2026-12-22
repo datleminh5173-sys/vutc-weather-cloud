@@ -1,16 +1,67 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const mqtt = require("mqtt");
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUSH_TOKEN = (process.env.PUSH_TOKEN || "").trim();
+const MQTT_URL = (process.env.MQTT_URL || "").trim();
+const MQTT_USER = (process.env.MQTT_USER || "").trim();
+const MQTT_PASS = (process.env.MQTT_PASS || "").trim();
 const STALE_MS = 6000;
 
 const htmlPath = path.join(__dirname, "public", "index.html");
 const indexHtml = fs.readFileSync(htmlPath, "utf8");
 
 let latest = null;
-let lastPushAt = 0;
+let lastUpdateAt = 0;
+let mqttConnected = false;
+
+function isValidNum(v, max) {
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max;
+}
+
+if (MQTT_URL) {
+  const opts = { reconnectPeriod: 3000, connectTimeout: 10000 };
+  if (MQTT_USER) opts.username = MQTT_USER;
+  if (MQTT_PASS) opts.password = MQTT_PASS;
+  const client = mqtt.connect(MQTT_URL, opts);
+
+  client.on("connect", () => {
+    mqttConnected = true;
+    console.log("MQTT connected:", MQTT_URL);
+    client.subscribe(["vutc/weather/wind", "vutc/weather/status"], { qos: 0 });
+  });
+  client.on("close", () => { mqttConnected = false; });
+  client.on("offline", () => { mqttConnected = false; });
+  client.on("error", (err) => { console.error("MQTT error:", err.message); });
+
+  client.on("message", (topic, payload) => {
+    const text = payload.toString("utf8").trim();
+    if (topic === "vutc/weather/status") {
+      if (text === "offline") lastUpdateAt = 0;
+      return;
+    }
+    if (topic === "vutc/weather/wind") {
+      try {
+        const d = JSON.parse(text);
+        const speed = isValidNum(d.speed_ms, 45) ? Math.round(d.speed_ms * 10) : null;
+        const direction = isValidNum(d.direction_deg, 360) ? Math.round(d.direction_deg) : null;
+        latest = {
+          speed,
+          direction,
+          ip: d.source || "esp32-s3",
+          rssi: 0,
+          uptime: Number.isFinite(d.uptime_ms) ? Math.floor(d.uptime_ms / 1000) : 0,
+          mqtt: true,
+        };
+        lastUpdateAt = Date.now();
+      } catch {
+        // ignore invalid json
+      }
+    }
+  });
+}
 
 function sendJson(res, code, data) {
   res.writeHead(code, {
@@ -42,14 +93,14 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === "GET" && url === "/api/wind") {
-    const fresh = latest && Date.now() - lastPushAt <= STALE_MS;
+    const fresh = latest && Date.now() - lastUpdateAt <= STALE_MS;
     if (!fresh) {
       return sendJson(res, 503, {
         error: "offline",
         ip: latest ? latest.ip : "",
-        rssi: latest ? latest.rssi : 0,
+        rssi: 0,
         uptime: latest ? latest.uptime : 0,
-        mqtt: false,
+        mqtt: mqttConnected,
         ports: [{ value: null }, { value: null }],
       });
     }
@@ -57,7 +108,7 @@ const server = http.createServer((req, res) => {
       ip: latest.ip,
       rssi: latest.rssi,
       uptime: latest.uptime,
-      mqtt: latest.mqtt,
+      mqtt: mqttConnected || latest.mqtt,
       ports: [{ value: latest.speed }, { value: latest.direction }],
     });
   }
@@ -85,7 +136,7 @@ const server = http.createServer((req, res) => {
           uptime: Number.isFinite(d.uptime) ? Math.max(0, Math.round(d.uptime)) : 0,
           mqtt: Boolean(d.mqtt),
         };
-        lastPushAt = Date.now();
+        lastUpdateAt = Date.now();
         return sendJson(res, 200, { ok: true });
       } catch {
         return sendJson(res, 400, { error: "invalid_json" });

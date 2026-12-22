@@ -5,9 +5,13 @@ services:
     plan: free
     region: singapore
     branch: main
-    buildCommand: echo ready
+    buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /health
     envVars:
-      - key: PUSH_TOKEN
+      - key: MQTT_URL
+        sync: false
+      - key: MQTT_USER
+        sync: false
+      - key: MQTT_PASS
         sync: false
