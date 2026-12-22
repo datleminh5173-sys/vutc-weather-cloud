@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: tram-thoi-tiet-vutc
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: echo ready
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: PUSH_TOKEN
+        value: 4ddbadcd44a090a8473a4e09f3c09b74
