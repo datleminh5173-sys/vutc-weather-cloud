@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061812"><title>Trạm thời tiết VUTC</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sky:#4ade80;--gold:#86efac;--dim:#9ec5b5;--line:#244b3c;--mint:#34d399;--pad:clamp(20px,2.25vw,80px)}
+body{margin:0;background:#061812;color:#f1fff8;font:500 clamp(15px,1.16vw,52px)/1.35 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{min-height:100vh;min-height:100svh;padding:4vh 3.8vw 3vh;display:flex;flex-direction:column;gap:3.6vh}
+header,footer,.row,.brand,.tools,.links,.status,.data,.footerItem{display:flex;align-items:center;gap:1em}
+header,footer,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:2.05em;font-weight:720;line-height:1.15;letter-spacing:-.035em}
+.brand svg{width:3.9em;flex:none}.brand p,footer,.legend{color:var(--dim)}.brand p{margin-top:.32em}
+.tools{flex:none;gap:1.6em}button,.dev{display:inline-flex;align-items:center;gap:.55em;border-radius:.65em;border:1px solid #2d5c4a;background:#0e2b20;color:#d6f5e6;padding:.65em .85em;text-decoration:none;cursor:pointer;font:inherit}
+button:hover,.dev:hover{background:#184031}button svg,.dev svg,.footerItem svg{width:1.15em;height:1.15em}button[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.8vw;flex:1}
+section{position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;padding:var(--pad);background:#0c261c;border:1px solid var(--line);border-radius:1.45em;overflow:hidden}
+.speed{background:linear-gradient(145deg,#0f3326,#081d15 90%);--accent:var(--sky)}
+.direction{background:linear-gradient(145deg,#103024,#081c14 90%);--accent:var(--gold)}
+h2{display:flex;align-items:center;gap:.6em;font-size:1.54em;font-weight:650;letter-spacing:-.025em}
+h2 svg{color:var(--accent);width:1.45em;height:1.45em;flex:none}
+.status{color:var(--dim);gap:.6em;font-weight:600;font-size:1em;margin-top:.8em}
+.status:before{content:"";width:.6em;height:.6em;display:inline-block;background:currentColor;border-radius:50%;flex:none}
+.good{color:var(--mint)}.bad{color:#ffab9e}.wait{color:#ffcb83}
+#online{margin:0;white-space:nowrap}
+.data{flex:1;position:relative;justify-content:center;margin:2.8vh 0;min-height:14vw;gap:.8vw}
+.readout{text-align:center}
+.number{font-size:min(10.2vw,20vh);font-weight:680;letter-spacing:-.065em;line-height:1.13}
+#ms{color:var(--sky)}.unit{font-size:min(3.3vw,7vh);font-weight:600;margin-left:.24em}
+#speedNote,#dirNote{color:#b7dccb;font-size:1.55em;line-height:1.3;margin-top:.35em}
+#deg,#directionName{display:none}
+.direction .data{flex-direction:column;justify-content:center;gap:1.2vh}
+#flight{display:none}
+#compass{width:min(19vw,35vh);height:auto;display:block;margin:0 auto;overflow:visible}
+#dirNote{font-size:1.35em;margin-top:.2em}
+#directionName{font-size:2em;line-height:1.23;font-weight:680}
+#name{color:var(--gold)}
+.band{border-top:1px solid #2b5444;padding-top:1.25em;min-height:7.4em;display:flex;flex-direction:column;justify-content:space-between;gap:.7em}
+#level{font-size:2em;line-height:1.23;font-weight:680}
+.legend{font-size:1.05em}
+#scale{display:grid;grid-template-columns:repeat(12,1fr);gap:.36em}
+#scale i{background:#234638;height:.6em;border-radius:.12em}
+#scale i.active{background:var(--sky)}
+.trails{position:absolute;left:0;top:24%;width:100%;height:55%;z-index:-1;opacity:.32}
+footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1em}
+.links{gap:1.8em;flex-wrap:wrap}.footerItem{gap:.5em}.dev{background:none;border:0;padding:.5em;color:inherit}
+#updated{white-space:nowrap}
+@media(max-aspect-ratio:5/4) and (min-width:851px){main{min-height:82vh}.number{font-size:10vw}}
+@media(max-width:1100px){body{font-size:14px}.tools,.links{gap:1em}h2{font-size:1.4em}.brand p{max-width:46vw}#directionName,#level{font-size:1.8em}}
+@media(max-width:850px) and (orientation:portrait), (max-width:680px){
+ main{padding:20px 4vw;gap:18px}.grid{grid-template-columns:100%;gap:16px}
+ header{flex-wrap:wrap;gap:14px}.tools{width:100%;justify-content:space-between}.brand p{max-width:none}.brand svg{width:3em}h1{font-size:1.65em}h2{font-size:1.3em}
+ .number{font-size:19vw}.unit{font-size:6vw}#compass{width:60vw}#dirNote{font-size:1.1em}
+ .data{margin:20px 0}.band{min-height:0}.links{gap:12px}#level,#directionName{font-size:1.6em}.legend{font-size:1em}
+}
+@media(max-height:590px) and (min-width:681px){main{padding:2.6vh 3vw;gap:2vh}body{font-size:clamp(11px,1.42vw,15px)}section{padding:1.3em}.data{margin:1vh 0;min-height:0}.band{min-height:6em;padding-top:.8em}.brand p{max-width:48vw}}
+</style></head>
+<body><main>
+<header><div class="brand">
+<svg viewBox="0 0 64 64" aria-hidden="true">
+<rect width="64" height="64" rx="16" fill="#123a2c"/>
+<path d="M14 52h14m-7 0V13m0 7 10-6m-10 6 10 13" stroke="#e2fff0" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M29 11l26 11-3 11-27 1Z" fill="#34d399"/><path d="M35 13.5l5 2-4 18-5 .2Zm10 4.2 5 2.1-3 13.4-5 .2Z" fill="#effff6"/>
+</svg>
+<div><h1>Trạm thời tiết VUTC</h1><p>Sân thực hành điều khiển phương tiện bay không người lái VUTC</p></div></div>
+<div class="tools"><span class="status" id="online" role="status">Đang kết nối</span>
+<button id="expand" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg><span id="toggle">Toàn màn hình</span></button></div></header>
+<div class="grid">
+<section class="speed">
+<h2><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h13a4 4 0 1 0-4-4M2 18h27a4 4 0 1 0-4-4M6 24h14a4 4 0 1 1-4 4"/></svg>Cảm biến tốc độ gió</h2>
+<div id="speedPort" class="status">UART1 · Đang chờ</div>
+<svg class="trails" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="fade"><stop stop-color="#34d399"/><stop offset=".32" stop-color="#34d399" stop-opacity="0"/><stop offset=".67" stop-color="#34d399" stop-opacity="0"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+<g stroke="url(#fade)" fill="none" stroke-width="1.4" id="lines"></g></svg>
+<div class="data"><div class="readout"><div><span class="number" id="ms">—</span><span class="unit">m/s</span></div><p id="speedNote">Đang chờ số đo</p></div></div>
+<div class="band"><div class="row"><b id="level">Cấp gió —</b><span class="legend">Beaufort</span></div><div id="scale" aria-hidden="true"></div><p id="force" class="legend">Ước tính theo tốc độ tức thời</p></div>
+</section>
+<section class="direction">
+<h2><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true"><path d="M4 16 31 5 20 32l-4-12Z"/><path d="M16 20 31 5"/></svg>Cảm biến đo hướng gió</h2>
+<div id="dirPort" class="status">UART2 · Đang chờ</div>
+<div class="data">
+<svg id="flight" class="empty" viewBox="-110 -110 220 220" aria-hidden="true"><g id="arrow" visibility="hidden"></g></svg>
+<svg id="compass" viewBox="-115 -115 230 230" role="img" aria-label="La bàn 8 hướng gió">
+<path d="M0 -70v-10M50 -50l7 -7M70 0h10M50 50l7 7M0 70v10M-50 50l-7 7M-70 0h-10M-50 -50l-7 -7" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<text x="0" y="-88" text-anchor="middle" fill="#f1fff8" font-size="22" font-weight="750">B</text>
+<text x="72" y="-62" text-anchor="middle" fill="#86efac" font-size="18" font-weight="700">ĐB</text>
+<text x="96" y="7" text-anchor="middle" fill="#b7dccb" font-size="20" font-weight="700">Đ</text>
+<text x="72" y="76" text-anchor="middle" fill="#86efac" font-size="18" font-weight="700">ĐN</text>
+<text x="0" y="103" text-anchor="middle" fill="#b7dccb" font-size="20" font-weight="700">N</text>
+<text x="-72" y="76" text-anchor="middle" fill="#86efac" font-size="18" font-weight="700">TN</text>
+<text x="-96" y="7" text-anchor="middle" fill="#b7dccb" font-size="20" font-weight="700">T</text>
+<text x="-72" y="-62" text-anchor="middle" fill="#86efac" font-size="18" font-weight="700">TB</text>
+<g id="compassArrow" visibility="hidden">
+<path d="M0 -56 26 28 0 12 -26 28Z" fill="#4ade80" stroke="#86efac" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M0 -56 0 12 -26 28Z" fill="#22c55e" stroke="#4ade80" stroke-width="1.5" stroke-linejoin="round"/>
+<circle r="5" fill="#ecfdf5"/>
+</g>
+</svg>
+<div class="readout"><div id="deg" class="number">—</div><p id="dirNote">Đang chờ số đo</p></div>
+</div>
+<div class="band"><p id="directionName"><span id="from">Gió từ </span><span id="name">—</span></p><p class="legend" id="toward">Chưa có dữ liệu hướng gió</p></div>
+</section>
+</div>
+<footer><div class="links"><span class="footerItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3.5 8 0M12 20h.01"/></svg><span id="net">weatherstation.local</span></span><span class="status" id="mqtt">MQTT · Đang chờ</span></div>
+<div class="links"><span id="updated">Cập nhật mỗi giây</span><a class="dev" href="/dev" lang="en"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="9" width="14" height="10" rx="2"/><path d="M6 9V6a4 4 0 1 1 8 0v3M10 12v4"/></svg>Developer</a></div></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), set=(id,s)=>el(id).textContent=s;
+const names=['Bắc','Bắc Đông Bắc','Đông Bắc','Đông Đông Bắc','Đông','Đông Đông Nam','Đông Nam','Nam Đông Nam','Nam','Nam Tây Nam','Tây Nam','Tây Tây Nam','Tây','Tây Tây Bắc','Tây Bắc','Bắc Tây Bắc'];
+const lowerLimits=[3,16,34,55,80,108,139,172,208,245,285,327];
+function beaufort(raw){return lowerLimits.filter(limit=>raw>=limit).length}
+const bars=Array.from({length:12},()=>el('scale').appendChild(document.createElement('i')));
+for(let i=0;i<14;i++){
+ const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+ line.setAttribute('d','M-5 '+(86+i*8)+' C140 '+(75+i*14)+' 380 '+(300-i*19)+' 605 '+(72+i*10));
+ el('lines').appendChild(line);
+}
+function statusText(id,text,state){
+ set(id,text);el(id).className='status '+state;
+}
+function uart(id,n,online,value){
+ // The public API supplies a number only for a recent, valid Modbus reply.
+ const ok=Number.isInteger(value);
+ statusText(id,'UART'+n+' · '+(!online?'Chưa xác định':ok?'Đã kết nối':'Chưa có tín hiệu hợp lệ'),
+            !online?'':ok?'good':'bad');
+}
+function render(d){
+ const ports=d?d.ports:[{},{}];
+ const s=ports[0].value, a=ports[1].value;
+ const angle=Number.isInteger(a)&&a>=0&&a<=360;
+ const speed=Number.isInteger(s)&&s>=0&&s<=450;
+ const level=speed?beaufort(s):-1, sector=angle?Math.round(a/22.5)%16:0;
+ const calm=s===0;
+ statusText('online',d?'Trạm trực tuyến':'Mất kết nối',d?'good':'bad');
+ uart('speedPort',1,d,s);uart('dirPort',2,d,a);
+ set('deg',angle?a+'°':'—');
+ set('from',angle&&calm?'Cánh đo chỉ ':'Gió từ ');
+ set('name',angle?names[sector]:'—');
+ const showArrow=angle&&!calm;
+ el('flight').setAttribute('class',showArrow?'':'empty');
+ el('arrow').setAttribute('visibility',showArrow?'visible':'hidden');
+ // Wind bearings describe the origin. The arrow travels in the opposite direction.
+ if(showArrow) el('arrow').setAttribute('transform','rotate('+((a+180)%360)+')');
+ el('compassArrow').setAttribute('visibility',angle?'visible':'hidden');
+ if(angle) el('compassArrow').setAttribute('transform','rotate('+a+')');
+ set('dirNote',!d?'Trạm mất kết nối':angle?(calm?'Hướng cánh đo':'Hướng gió đến'):a!=null?'Ngoài dải 0–360°':'Đang chờ số đo');
+ set('toward',!angle?'Chưa có dữ liệu hướng gió':calm?'Lặng gió · Không xác định chiều thổi':'Mũi tên chỉ chiều gió thổi về '+names[(sector+8)%16]);
+ set('ms',speed?(s/10).toFixed(1):'—');
+ set('speedNote',!d?'Trạm mất kết nối':speed?(s*0.36).toFixed(1)+' km/h':s!=null?'Ngoài dải 0–45 m/s':'Đang chờ số đo');
+ set('level',speed?'Cấp '+level:'Cấp gió —');
+ set('force',calm?'Lặng gió':'Ước tính theo tốc độ tức thời');
+ bars.forEach((bar,i)=>bar.className=i<level?'active':'');
+ set('net',d?d.ip+' · '+d.rssi+' dBm':'weatherstation.local');
+ statusText('mqtt','MQTT · '+(!d?'Chưa xác định':d.mqtt?'Đã kết nối':'Chưa kết nối'),!d?'':d.mqtt?'good':'wait');
+ set('updated',d?'Cập nhật '+new Date().toLocaleTimeString('vi-VN'):'Đang thử lại…');
+}
+if(document.fullscreenEnabled){
+ const button=el('expand');
+ button.hidden=false;
+ button.onclick=async()=>{
+  try{
+   if(document.fullscreenElement) await document.exitFullscreen();
+   else await document.documentElement.requestFullscreen();
+  }catch(e){button.hidden=true}
+ };
+ document.addEventListener('fullscreenchange',()=>set('toggle',document.fullscreenElement?'Thu nhỏ':'Toàn màn hình'));
+}
+let missed=0;
+function onMiss(){
+ render(null);
+ if(++missed===1){
+  statusText('online','Đang thử lại','wait');
+  set('dirNote','Chờ số đo mới');set('speedNote','Chờ số đo mới');
+ }
+}
+async function poll(){
+ const c=new AbortController(), t=setTimeout(()=>c.abort(),3000);
+ try{
+  const r=await fetch('/api/wind',{cache:'no-store',signal:c.signal});
+  if(!r.ok)throw Error();
+  render(await r.json());
+  missed=0;
+ }catch(e){onMiss()}
+ finally{clearTimeout(t);setTimeout(poll,missed===1?250:1000)}
+}
+poll();
+</script></body></html>

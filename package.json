@@ -1,0 +1,12 @@
+{
+  "name": "vutc-weather-cloud",
+  "version": "1.0.0",
+  "description": "Cloud relay & live dashboard for VUTC Weather Station ESP32-S3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
