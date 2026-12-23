@@ -32,9 +32,10 @@ h2 svg{color:var(--accent);width:1.45em;height:1.45em;flex:none}
 #directionName,#speedPort,#dirPort{display:none}
 .direction .data{flex-direction:column;justify-content:center;gap:1.2vh}
 #flight{display:none}
-#compass{width:min(16vw,27vh);height:auto;display:block;margin:0 auto;overflow:visible}
+#compass{width:min(30vw,46vh);height:auto;display:block;margin:0 auto;overflow:visible}
 #compassArrow{transition:transform .25s ease-out;transform-origin:0 0}
 #dirNote{font-size:1.35em;margin-top:.2em}
+#toward{display:none}
 #directionName{font-size:2em;line-height:1.23;font-weight:680}
 #name{color:var(--gold)}
 .band{border-top:1px solid #2b5444;padding-top:.9em;min-height:5.8em;display:flex;flex-direction:column;justify-content:space-between;gap:.5em}
@@ -57,7 +58,7 @@ footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1e
 @media(max-width:850px) and (orientation:portrait), (max-width:680px){
  main{padding:20px 4vw;gap:18px}.grid{grid-template-columns:100%;gap:16px}
  header{flex-wrap:wrap;gap:14px}.tools{width:100%;justify-content:space-between}.brand p{max-width:none}.brand svg{width:3em}h1{font-size:1.65em}h2{font-size:1.3em}
- .number{font-size:19vw}.unit{font-size:6vw}#compass{width:58vw}#dirNote{font-size:1.1em}#deg{font-size:1.6em}
+ .number{font-size:19vw}.unit{font-size:6vw}#compass{width:72vw}#dirNote{font-size:1.1em}#deg{font-size:1.6em}
  .data{margin:20px 0}.band{min-height:0}.links{gap:12px}#level,#directionName{font-size:1.6em}.legend{font-size:1em}
 }
 @media(max-height:590px) and (min-width:681px){main{padding:2.6vh 3vw;gap:2vh}body{font-size:clamp(11px,1.42vw,15px)}section{padding:1.3em}.data{margin:1vh 0;min-height:0}.band{min-height:6em;padding-top:.8em}.brand p{max-width:48vw}}
@@ -150,7 +151,9 @@ function render(d){
  if(showArrow) el('arrow').setAttribute('transform','rotate('+((a+180)%360)+')');
  el('compassArrow').setAttribute('visibility',angle?'visible':'hidden');
  if(angle) el('compassArrow').setAttribute('transform','rotate('+a+')');
- set('dirNote',!d?'Trạm mất kết nối':angle?(calm?'Hướng cánh đo':'Hướng gió đến'):a!=null?'Ngoài dải 0–360°':'Đang chờ số đo');
+ const dir8=['B','ĐB','Đ','ĐN','N','TN','T','TB'];
+ const dCode=angle?dir8[Math.round(a/45)%8]:'';
+ set('dirNote',!d?'Trạm mất kết nối':angle?(calm?'Hướng cánh đo: ':'Hướng gió đến: ')+dCode:a!=null?'Ngoài dải 0–360°':'Đang chờ số đo');
  set('toward',!angle?'Chưa có dữ liệu hướng gió':calm?'Lặng gió · Không xác định chiều thổi':'Mũi tên chỉ chiều gió thổi về '+names[(sector+8)%16]);
  set('ms',speed?(s/10).toFixed(1):'—');
  set('speedNote',!d?'Trạm mất kết nối':speed?(s*0.36).toFixed(1)+' km/h':s!=null?'Ngoài dải 0–45 m/s':'Đang chờ số đo');
