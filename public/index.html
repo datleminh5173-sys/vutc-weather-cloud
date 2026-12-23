@@ -116,6 +116,7 @@ footer{gap:1.1em;flex-wrap:wrap}footer .status{margin:0}footer,.dev{font-size:1e
 const el=id=>document.getElementById(id), set=(id,s)=>el(id).textContent=s;
 const names=['Bắc','Bắc Đông Bắc','Đông Bắc','Đông Đông Bắc','Đông','Đông Đông Nam','Đông Nam','Nam Đông Nam','Nam','Nam Tây Nam','Tây Nam','Tây Tây Nam','Tây','Tây Tây Bắc','Tây Bắc','Bắc Tây Bắc'];
 const lowerLimits=[3,16,34,55,80,108,139,172,208,245,285,327];
+let shownAngle=null;
 function beaufort(raw){return lowerLimits.filter(limit=>raw>=limit).length}
 const bars=Array.from({length:12},()=>el('scale').appendChild(document.createElement('i')));
 for(let i=0;i<14;i++){
@@ -150,7 +151,11 @@ function render(d){
  // Wind bearings describe the origin. The arrow travels in the opposite direction.
  if(showArrow) el('arrow').setAttribute('transform','rotate('+((a+180)%360)+')');
  el('compassArrow').setAttribute('visibility',angle?'visible':'hidden');
- if(angle) el('compassArrow').setAttribute('transform','rotate('+a+')');
+ if(angle){
+  if(shownAngle===null) shownAngle=a;
+  else shownAngle+=((a-shownAngle+540)%360)-180;
+  el('compassArrow').style.transform='rotate('+shownAngle+'deg)';
+ }
  const dir8=['B','ĐB','Đ','ĐN','N','TN','T','TB'];
  const dCode=angle?dir8[Math.round(a/45)%8]:'';
  set('dirNote',!d?'—':angle?dCode:'—');
